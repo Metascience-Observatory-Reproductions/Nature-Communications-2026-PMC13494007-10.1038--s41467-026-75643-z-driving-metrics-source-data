@@ -60,7 +60,7 @@ for k, printed in PRINTED.items():
     print(f"   k = {k:>2}: printed {', '.join(printed)} | from the file {', '.join(shown)}")
 print(f"   {agree} of 16 printed values equal the file's values at the printed precision")
 
-obs("Fig. 4: each of the 16 columns has a round mean, to the last bit or nearly (mean as computed by NumPy).")
+obs("Fig. 4: each of the 16 columns has its set mean (MEANS in generate.py), to the last bit or nearly (mean as computed by NumPy).")
 for s, n in METRICS:
     print("   " + "  ".join(f"{s}_{c} {float(fig4[s + '_' + c].mean())!r}" for c in ("NN", "AN", "NA", "AA")))
 

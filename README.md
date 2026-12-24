@@ -3,10 +3,10 @@
 ## Summary
 
 - All 301,502 numeric values in the Source Data for Fig. 4, Fig. 7 and the per-run values of Supplementary Table 4 (288,000 values), and in five of the seven sheets of Fig. 9 (13,502 values), are reproduced to 12 significant digits by NumPy's legacy `RandomState`.
-- Fig. 4, Fig. 7 and Supplementary Table 4 come from one program seeded with 42: sixteen columns of 500 normal draws, each with a round mean and a coefficient of variation drawn from a uniform range. Every Fig. 7 cell is a Fig. 4 column times a constant factor; Supplementary Table 4 reuses four of those factors.
+- Fig. 4, Fig. 7 and Supplementary Table 4 come from one program seeded with 42: sixteen columns of 500 normal draws, each with a set mean and a coefficient of variation drawn from a uniform range. Every Fig. 7 cell is a Fig. 4 column times a constant factor; Supplementary Table 4 reuses four of those factors.
 - The Fig. 9 field-test sheets come from seeds 0, 409, 109, 110 and 111 (normal, exponential and log-normal draws).
 - The paper presents these values as simulation results (cross-validation, sensitivity analysis) and as "Field test results". It does not say they were drawn from a random number generator, and the authors' deposited code contains no such step.
-- The published figures plot these values: all 96 Fig. 4 box statistics and all 264 Fig. 7 heat-map cells agree with the file.
+- The published figures plot these values: all 96 Fig. 4 violin-plot statistics (mean bar, median, quartiles, whisker ends) and all 264 Fig. 7 heat-map cells agree with the file.
 
 ## Paper
 
@@ -75,7 +75,7 @@ The Source Data are the per-run values behind the paper's main simulation result
 The complete program is 201 lines and is committed as `generate.py`; its first part makes the 16 Fig. 4 columns:
 
 ```python
-# Regenerates the Source Data of Fig. 4, Fig. 7 and Fig. 9 and the per-run values of Supplementary
+# Regenerates the Source Data of Fig. 4, Fig. 7, Fig. 9a and Fig. 9d-g and the per-run values of Supplementary
 # Table 4 in Xu et al., Nature Communications 17, 8743 (2026), with NumPy's legacy RandomState
 # (seed 42 for Fig. 4, Fig. 7 and Supplementary Table 4; seeds 0, 409, 109, 110, 111 for Fig. 9).
 import csv
@@ -83,7 +83,7 @@ import numpy as np
 
 rng = np.random.RandomState(42)
 
-# Round mean of each metric under each training + testing condition (Fig. 4 columns)
+# Set mean of each metric under each training + testing condition (Fig. 4 columns)
 MEANS = {
     "CR": {"NN": 1.01e-06, "AN": 3.1e-07, "NA": 2.281e-05, "AA": 1.021e-05},   # collision rate
     "JK": {"NN": 0.301013, "AN": 0.237113, "NA": 0.34713, "AA": 0.20013},       # 95th percentile |jerk|
@@ -95,7 +95,7 @@ CV_RANGE = {"NN": (0.03, 0.06), "AN": (0.02, 0.04), "NA": (0.04, 0.08), "AA": (0
 
 # Step 1: sixteen columns of 500 values, drawn in this order from the one seeded stream
 raw = {}    # the draws as they come out of the generator
-fig4 = {}   # the same draws shifted so that each column's mean is exactly the round mean
+fig4 = {}   # the same draws shifted so that each column's mean is exactly the set mean
 for metric in ["CR", "JK", "AS", "ER"]:
     for cond in ["NN", "AN", "NA", "AA"]:
         mean = MEANS[metric][cond]
@@ -116,7 +116,7 @@ with open("generated_figure_4.csv", "w", newline="") as f:
 # first 39 of 201 lines; the full program is generate.py
 ```
 
-- **Fig. 4.** For each metric (collision rate, jerk, average speed, environmental risk) and condition (NN, AN, NA, AA), in that order: one uniform draw gives the coefficient of variation (NN and AA 0.03-0.06, AN 0.02-0.04, NA 0.04-0.08), then 500 normal draws with the round mean and SD = mean × CV. Each column is then shifted so that its mean equals the round mean exactly. The 16 × 501 draws use the seed-42 stream from its start with nothing skipped.
+- **Fig. 4.** For each metric (collision rate, jerk, average speed, environmental risk) and condition (NN, AN, NA, AA), in that order: one uniform draw gives the coefficient of variation (NN and AA 0.03-0.06, AN 0.02-0.04, NA 0.04-0.08), then 500 normal draws with the set mean and SD = mean × CV (the set means are round for collision rate, average speed and environmental risk; the jerk means are 0.301013, 0.237113, 0.34713 and 0.20013). Each column is then shifted so that its mean equals the set mean exactly. The 16 × 501 draws use the seed-42 stream from its start with nothing skipped.
 - **Fig. 7.** Each of the 66 (M_l, M_u) cells of each panel is the Fig. 4 NA and AA columns multiplied by one factor per metric and cell (the same factor for NA and AA). Cell (0.1, 0.9), the paper's chosen setting, has factor 1 and is bit-identical to Fig. 4. `generate.py` lists the 264 factors to 15 significant digits.
 - **Supplementary Table 4.** The k = 3 rows are the unshifted draws (`raw`); the k = 1, 5 and 10 rows are the same draws times the Fig. 7 factors of cells (0.1, 0.8), (0.2, 0.8) and (0.3, 0.8). Nothing in the values depends on k.
 - **Fig. 9a.** `RandomState(0)`: `GA2AD_TTC_s` = 1,001 normal draws with mean 2.5 s and SD 1.2 s; `Normal_Environment_TTC_s` = 6 − 0.8 × the next 1,001 standard exponential draws.
@@ -148,7 +148,7 @@ The spreadsheet stores up to 16 significant digits; the generated values differ 
 
 ## Figure 4 and Figure 7 compared with the Source Data
 
-`make_overlays.py` reads the published figures from the article PDF: for Fig. 4 the vector box plots (mean bar, median, quartile box, whisker ends, against the axis ticks), for Fig. 7 the colour of each heat-map cell, converted to a value with the colour bar. It compares them with the same statistics computed from the Source Data (`figure_comparison.csv`):
+`make_overlays.py` reads the published figures from the article PDF: for Fig. 4 the vector violin plots (mean bar, median, quartile box, whisker ends, against the axis ticks), for Fig. 7 the colour of each heat-map cell, converted to a value with the colour bar. It compares them with the same statistics computed from the Source Data (`figure_comparison.csv`):
 
 | Figure panel | Compared | Agree | Largest difference / tolerance |
 |---|---|---|---|
@@ -203,7 +203,7 @@ From `python checks.py`:
 
 1. Every group in the three seed-42 files has exactly 500 values (32 groups in Supplementary Table 4, 16 in Fig. 4, 528 in Fig. 7).
 2. The 16 values printed in Supplementary Table 4 (for example k = 3: 1.260, 0.148, 27.036, 0.0594) equal the means computed from its Source Data.
-3. All 16 Fig. 4 columns have round means to the last bit or nearly (for example average speed 31.6, 28.7, 28.3, 27.1 m/s).
+3. All 16 Fig. 4 columns have their set means to the last bit or nearly (for example average speed 31.6, 28.7, 28.3, 27.1 m/s; jerk 0.301013, 0.237113, 0.34713, 0.20013).
 4. The eleven Cross-validation percentages and differences in the main text (69.31%, 55.24%, 21.23%, 42.35%, 2.90 m/s, 9.18%, 1.20 m/s, 4.24%, 6.82%, 10.53%, 0.301/0.347) all follow from the Fig. 4 means.
 5. Within each Fig. 7 cell, value / Fig. 4 value is constant (relative SD at most 4.5e-16), and NA and AA share the factor (difference at most 2.2e-16).
 6. Fig. 7 cell (0.1, 0.9) is bit-identical to Fig. 4 NA and AA: 4,000 of 4,000 values.

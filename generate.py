@@ -1,4 +1,4 @@
-# Regenerates the Source Data of Fig. 4, Fig. 7 and Fig. 9 and the per-run values of Supplementary
+# Regenerates the Source Data of Fig. 4, Fig. 7, Fig. 9a and Fig. 9d-g and the per-run values of Supplementary
 # Table 4 in Xu et al., Nature Communications 17, 8743 (2026), with NumPy's legacy RandomState
 # (seed 42 for Fig. 4, Fig. 7 and Supplementary Table 4; seeds 0, 409, 109, 110, 111 for Fig. 9).
 import csv
@@ -6,7 +6,7 @@ import numpy as np
 
 rng = np.random.RandomState(42)
 
-# Round mean of each metric under each training + testing condition (Fig. 4 columns)
+# Set mean of each metric under each training + testing condition (Fig. 4 columns)
 MEANS = {
     "CR": {"NN": 1.01e-06, "AN": 3.1e-07, "NA": 2.281e-05, "AA": 1.021e-05},   # collision rate
     "JK": {"NN": 0.301013, "AN": 0.237113, "NA": 0.34713, "AA": 0.20013},       # 95th percentile |jerk|
@@ -18,7 +18,7 @@ CV_RANGE = {"NN": (0.03, 0.06), "AN": (0.02, 0.04), "NA": (0.04, 0.08), "AA": (0
 
 # Step 1: sixteen columns of 500 values, drawn in this order from the one seeded stream
 raw = {}    # the draws as they come out of the generator
-fig4 = {}   # the same draws shifted so that each column's mean is exactly the round mean
+fig4 = {}   # the same draws shifted so that each column's mean is exactly the set mean
 for metric in ["CR", "JK", "AS", "ER"]:
     for cond in ["NN", "AN", "NA", "AA"]:
         mean = MEANS[metric][cond]
@@ -122,7 +122,7 @@ with open("generated_figure_7.csv", "w", newline="") as f:
                     w.writerow(["Figure 7" + panel, panel, name, m_l, m_u, cond, repr(float(v))])
 
 # Step 4: Supplementary Table 4 Source Data. Each k row uses the factor of its (M_l, M_u) cell in
-# Fig. 7, applied to the raw draws (not shifted to the round mean).
+# Fig. 7, applied to the raw draws (not shifted to the set mean).
 K_ROWS = [(1, 0.1, 0.8), (5, 0.2, 0.8), (10, 0.3, 0.8), (3, 0.1, 0.9)]
 supp4 = {}
 with open("generated_supplementary_table_4.csv", "w", newline="") as f:
